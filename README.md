@@ -1,155 +1,160 @@
-# Tuition Media
 
-> A tutoring marketplace that connects students with teachers — post tuitions, apply, review, ask questions, share resources, and chat, all in one place.
+<div align="center">
 
-**Tuition Media** is a full-stack web application built with the **PERN** stack (PostgreSQL, Express.js, React.js, Node.js). Teachers advertise what they teach, students post what they need, and the two sides find each other through applications, reviews, a public Q&A board, and direct messaging.
+# 🎓 Tuition Media
 
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Node](https://img.shields.io/badge/Node.js-18%2B-339933)
-![Express](https://img.shields.io/badge/Express.js-4.x-000000)
-![React](https://img.shields.io/badge/React-18.x-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1)
+### Find the right tutor. Find the right student. In one place.
 
----
+A full-stack tutoring marketplace where teachers advertise what they teach, students post what they need, and both sides connect through applications, reviews, a Q&A board, and shared study resources.
 
-## Table of Contents
+<br/>
 
-1. [Features](#features)
-2. [Tech Stack](#tech-stack)
-3. [Architecture at a Glance](#architecture-at-a-glance)
-4. [Project Structure](#project-structure)
-5. [Getting Started](#getting-started)
-6. [Environment Variables](#environment-variables)
-7. [Database Setup](#database-setup)
-8. [Running the App](#running-the-app)
-9. [API Overview](#api-overview)
-10. [Database Schema](#database-schema)
-11. [Available Scripts](#available-scripts)
-12. [Roadmap](#roadmap)
-13. [Contributing](#contributing)
-14. [License](#license)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Express](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+
+![Status](https://img.shields.io/badge/status-in%20development-yellow?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)
+
+[Features](#-features) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started) · [API](#-api-reference) · [Database](#-database-design) · [Roadmap](#-roadmap)
+
+</div>
 
 ---
 
-## Features
+## 📖 About the Project
 
-| Area | What it does |
+Finding a good tutor usually means asking around, scrolling social media groups, or trusting a stranger with no track record. **Tuition Media** puts the whole process on one platform:
+
+- **Teachers** publish tuition openings, list their subjects, and build a public rating.
+- **Students** search for tutors, post what they are looking for, and apply to openings.
+- **Everyone** can ask academic questions, answer them, and share study materials.
+- **Admins** keep the platform clean through a match-based report and moderation system.
+
+The project was built as a database-focused course project (CSE 216), so a large share of the business logic lives **inside PostgreSQL** itself, in stored procedures, triggers, constraints, and custom types, instead of being scattered across application code.
+
+---
+
+## ✨ Features
+
+### 👩‍🏫 For Teachers
+- Create a profile with qualifications, hourly rate, and the subjects you teach
+- Publish **tuition openings** (subject, mode, location, expected salary)
+- Review applications from students and **accept** the right one
+- Build a public rating that updates automatically with every review
+- Answer questions on the Q&A board and upload study resources
+
+### 🧑‍🎓 For Students
+- **Find a Tutor** with filters for subject, district, gender, and hourly rate range
+- Post a **tutor request** describing exactly what you need
+- Apply to a teacher's tuition opening
+- Leave a rating and review after a match is made
+- Ask questions with image attachments, and mark the best answer as accepted
+- Download and bookmark study resources
+
+### 🛡️ For Admins
+- Dashboard with **matches made**, organized by unique teacher and student, with drill-down into profiles and match details
+- **Reports tab** to review complaints raised against a match
+- Moderation tools to keep the platform trustworthy
+
+### ⚙️ Platform
+| | |
 |---|---|
-| **Authentication** | Register and log in with email + password. Passwords hashed with bcrypt, sessions handled with JWT. |
-| **Roles** | A single `users` table with `student` and `teacher` roles; role-based middleware guards the routes each side is allowed to touch. |
-| **Teacher profiles** | Teachers build a profile and attach the subjects they teach (many-to-many through `teacher_subjects`). |
-| **Teacher posts** | Teachers publish tuition offers — subject, class level, location, salary, availability. |
-| **Student requests** | Students publish what they are looking for so teachers can come to them. |
-| **Applications** | Either side can apply to the other's post/request; the owner accepts or rejects. |
-| **Reviews & ratings** | Students leave ratings and written reviews on teachers after a tuition. |
-| **Q&A board** | Anyone can post an academic question; others answer. Threaded question → answers. |
-| **Resources** | Upload and download study materials (PDFs, notes) via Multer file uploads. |
-| **Bookmarks** | Save interesting posts, requests, or resources for later. |
-| **Messaging** | One-to-one messages between a student and a teacher. |
-| **Notifications** | In-app alerts for new applications, replies, messages, and status changes. |
+| 🔐 **Authentication** | JWT-based login with bcrypt password hashing and role-based access (student, teacher, admin) |
+| 🔔 **Notifications** | Automatic alerts when an application is accepted or rejected, and when your question gets a new answer |
+| 📎 **File uploads** | Question images (JPEG, PNG, WEBP up to 5 MB) and resources (PDF, DOC, DOCX, PPT, PPTX up to 20 MB) |
+| ⭐ **Auto-ratings** | A database trigger keeps each teacher's average rating and review count up to date |
+| 🤝 **Safe matching** | Accepting an application is a single transaction: it locks the row, accepts it, rejects competing applications, and creates the match |
 
 ---
 
-## Tech Stack
+## 🧰 Tech Stack
 
-| Layer | Technology | Notes |
+| Layer | Technology | Why it was chosen |
 |---|---|---|
-| Frontend | **React.js**, React Router, Axios | Pages + reusable components, Context API for global state |
-| Backend | **Node.js**, **Express.js** | REST API, MVC-inspired layering |
-| Database | **PostgreSQL** | Accessed with the raw `pg` driver — **no ORM**, all SQL is hand-written |
-| Auth | **JWT** + **bcrypt** | Stateless tokens, hashed passwords |
-| Uploads | **Multer** | Local disk in development, swappable for S3/Cloudinary later |
-| Validation | **express-validator** | Rules kept in `validators/`, applied by `validate.middleware.js` |
-
-> **Why no ORM?** Writing the SQL by hand keeps everything visible — you always know exactly which query hits the database and why.
+| **Frontend** | React, React Router, Axios | Component-based UI with one Axios service per resource |
+| **Backend** | Node.js, Express 5 | Lightweight REST API with a clear routes → controllers → models flow |
+| **Database** | PostgreSQL via the raw `pg` driver | **No ORM.** Every query is hand-written SQL, so nothing is hidden |
+| **Auth** | `jsonwebtoken`, `bcrypt` | Stateless tokens and securely hashed passwords |
+| **Uploads** | `multer` | Separate configs for images and documents, with size and type limits |
+| **Config** | `dotenv`, `cors` | Environment-based configuration |
 
 ---
 
-## Architecture at a Glance
+## 🏗️ Architecture
 
-Every request travels the same path, which makes bugs easy to trace:
+Every request follows the same path, so bugs are easy to trace.
 
 ```mermaid
 flowchart LR
-    A["React UI<br/>(pages + components)"] --> B["services/<br/>Axios instance"]
-    B -->|"HTTP + JWT"| C["Express routes<br/>/api/..."]
-    C --> D["Middleware<br/>auth · role · validate · upload"]
-    D --> E["Controllers<br/>request/response logic"]
-    E --> F["Models<br/>raw SQL queries"]
-    F --> G[("PostgreSQL")]
-    G --> F --> E --> C --> B --> A
+    A["⚛️ React UI<br/>pages + components"] --> B["📡 services/<br/>Axios per resource"]
+    B -->|"HTTP + JWT"| C["🛣️ Express routes<br/>/api/..."]
+    C --> D["🧱 Middleware<br/>auth · role · resolve ID · upload"]
+    D --> E["🎮 Controllers<br/>request / response logic"]
+    E --> F["📦 Models<br/>raw SQL via pg"]
+    F --> G[("🐘 PostgreSQL<br/>tables · triggers · procedures")]
 ```
 
-**The rule of thumb:**
+**Rule of thumb**
 
-- `routes/` decide **which URL** exists.
-- `controllers/` decide **what happens** when it is hit.
-- `models/` are the **only** files that talk to PostgreSQL.
-
-If teacher posts are saving incorrectly, the bug is in `teacherPosts.model.js` or `teacherPosts.controller.js` — nowhere else.
+| Layer | Responsibility |
+|---|---|
+| `routes/` | Decide which URL exists and which middleware guards it |
+| `controllers/` | Decide what happens when the URL is hit |
+| `models/` | The only files that talk to PostgreSQL |
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
-tuition-media/
-├── backend/
-│   ├── src/
-│   │   ├── config/          # db.js (pg Pool), env.js (validated env vars)
-│   │   ├── routes/          # one file per resource + index.js
-│   │   ├── controllers/     # request handling, one per resource
-│   │   ├── models/          # raw SQL queries, one per table
-│   │   ├── middleware/      # auth, role, error, upload, validate
-│   │   ├── utils/           # hashPassword, generateToken, apiResponse, apiError, asyncHandler
-│   │   ├── validators/      # express-validator rule sets
-│   │   ├── uploads/         # profile-pictures/, resources/, documents/
-│   │   ├── app.js           # builds the Express app (no listening)
-│   │   └── server.js        # starts the server
-│   ├── .env.example
-│   └── package.json
+tuition_media/
+├── server/                      # Express REST API
+│   └── src/
+│       ├── config/              # db.js (pg Pool)
+│       ├── routes/              # one file per resource
+│       ├── controllers/         # request handling
+│       ├── models/              # raw SQL queries
+│       ├── middleware/          # auth, role, resolveStudentId, resolveTeacherId, upload
+│       ├── validators/          # input validation rules
+│       ├── utils/               # helpers
+│       ├── uploads/             # questions/ and resources/
+│       ├── app.js               # builds the Express app
+│       └── server.js            # starts the server
 │
-├── frontend/
-│   ├── public/              # index.html, favicon
-│   ├── src/
-│   │   ├── assets/          # images, icons, global styles
-│   │   ├── components/      # common/, teacher/, student/, reviews/, qa/, messaging/
-│   │   ├── pages/           # one file per screen
-│   │   ├── routes/          # AppRoutes.jsx — the whole site map
-│   │   ├── services/        # api.js + one service per backend resource
-│   │   ├── context/         # AuthContext, NotificationContext
-│   │   ├── hooks/           # useAuth, useFetch, useForm
-│   │   ├── utils/           # validators, formatDate, constants
-│   │   ├── App.jsx
-│   │   └── index.js
-│   ├── .env.example
-│   └── package.json
+├── client/                      # React application
+│   └── src/
+│       ├── components/          # grouped by domain
+│       ├── pages/               # one file per screen
+│       ├── routes/              # site map
+│       ├── services/            # Axios service per resource
+│       ├── context/             # global state (auth, etc.)
+│       ├── hooks/
+│       └── utils/
 │
 ├── database/
-│   ├── schema.sql           # all 15 CREATE TABLE statements, in dependency order
-│   ├── seed.sql             # sample data for local testing
-│   ├── migrations/          # 001_create_users.sql … 015_create_notifications.sql
-│   └── ER-diagram.png
+│   ├── schema.sql               # tables, ENUM types, constraints
+│   ├── functions.sql            # functions, procedures, triggers
+│   ├── seed_subjects.sql        # default subjects
+│   ├── seed.sql                 # sample data
+│   └── migrations/              # numbered schema changes
 │
-├── docs/
-│   ├── API.md               # endpoint contract
-│   ├── DATABASE.md          # tables and relationships in plain English
-│   ├── SETUP.md             # local setup walkthrough
-│   └── ARCHITECTURE.md      # why the project is organized this way
-│
+├── docs/                        # project documentation
 ├── .gitignore
+├── package.json
 └── README.md
 ```
 
-`app.js` and `server.js` are deliberately split so tests can import the app (with Supertest) without opening a real port.
+> `app.js` and `server.js` are deliberately separate, so tests can import the app without opening a real port.
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
-
-Install these before you start:
 
 | Tool | Version | Check with |
 |---|---|---|
@@ -161,39 +166,25 @@ Install these before you start:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/tuition-media.git
-cd tuition-media
+git clone https://github.com/WRIDDHO/tuition_media.git
+cd tuition_media
 ```
 
-### 2. Install backend dependencies
+### 2. Install dependencies
 
 ```bash
-cd backend
+# server
+cd server
+npm install
+
+# client
+cd ../client
 npm install
 ```
 
-### 3. Install frontend dependencies
+### 3. Configure environment variables
 
-```bash
-cd ../frontend
-npm install
-```
-
-### 4. Create your environment files
-
-```bash
-# from the project root
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-Then open both `.env` files and fill in the real values — see the next section.
-
----
-
-## Environment Variables
-
-### `backend/.env`
+Create a `.env` file inside `server/`:
 
 ```env
 # Server
@@ -210,196 +201,107 @@ DB_PASSWORD=your_password_here
 # Authentication
 JWT_SECRET=replace_with_a_long_random_string
 JWT_EXPIRES_IN=7d
-
-# CORS — where the React app runs
-CLIENT_URL=http://localhost:3000
-
-# Uploads
-UPLOAD_DIR=src/uploads
-MAX_FILE_SIZE=5242880          # 5 MB, in bytes
 ```
 
-### `frontend/.env`
+> ⚠️ Never commit `.env` files. Only commit an `.env.example` with placeholder values.
 
-```env
-REACT_APP_API_BASE_URL=http://localhost:5000/api
-```
-
-> Using **Vite** instead of Create React App? Rename the variable to `VITE_API_BASE_URL` and read it with `import.meta.env.VITE_API_BASE_URL`.
-
-**Never commit `.env` files.** Only `.env.example` (with placeholder values) belongs in Git.
-
----
-
-## Database Setup
-
-### 1. Create the database
+### 4. Set up the database
 
 ```bash
+# create the database
 psql -U postgres -c "CREATE DATABASE tuition_media;"
-```
 
-### 2. Create the tables
-
-Either run the full schema in one shot:
-
-```bash
+# create tables, types and constraints
 psql -U postgres -d tuition_media -f database/schema.sql
-```
 
-…or apply the migrations one by one, in numeric order (this is the recommended habit — each file is one tracked change):
+# create functions, procedures and triggers
+psql -U postgres -d tuition_media -f database/functions.sql
 
-```bash
-for file in database/migrations/*.sql; do
-  echo "Applying $file"
-  psql -U postgres -d tuition_media -f "$file"
-done
-```
+# seed the default subjects
+psql -U postgres -d tuition_media -f database/seed_subjects.sql
 
-On Windows PowerShell:
-
-```powershell
+# apply migrations in numeric order, if any
+# (PowerShell)
 Get-ChildItem database\migrations\*.sql | Sort-Object Name | ForEach-Object {
   psql -U postgres -d tuition_media -f $_.FullName
 }
-```
 
-### 3. Load sample data (optional)
-
-```bash
+# optional: sample data
 psql -U postgres -d tuition_media -f database/seed.sql
 ```
 
-### 4. Verify
+Verify with:
 
 ```bash
 psql -U postgres -d tuition_media -c "\dt"
 ```
 
-You should see all 15 tables listed.
-
----
-
-## Running the App
+### 5. Run the app
 
 Open **two terminals**.
 
-**Terminal 1 — backend:**
+```bash
+# Terminal 1: API
+cd server
+npm run dev        # http://localhost:5000
+```
 
 ```bash
-cd backend
-npm run dev          # nodemon, restarts on save
+# Terminal 2: React app
+cd client
+npm start          # http://localhost:3000
 ```
-
-API runs at `http://localhost:5000`.
-
-**Terminal 2 — frontend:**
-
-```bash
-cd frontend
-npm start
-```
-
-App runs at `http://localhost:3000`.
-
-<details>
-<summary><b>Optional: run both with one command</b></summary>
-
-Add a root `package.json`:
-
-```json
-{
-  "name": "tuition-media",
-  "private": true,
-  "scripts": {
-    "install:all": "cd backend && npm install && cd ../frontend && npm install",
-    "dev": "concurrently \"npm run dev --prefix backend\" \"npm start --prefix frontend\""
-  },
-  "devDependencies": {
-    "concurrently": "^8.2.2"
-  }
-}
-```
-
-Then `npm install` at the root and run `npm run dev`.
-</details>
 
 ---
 
-## API Overview
+## 📡 API Reference
 
-All endpoints are mounted under `/api`. Every route file follows the same REST shape, so learning one teaches you all of them:
-
-```
-GET    /api/teacher-posts        # list
-GET    /api/teacher-posts/:id    # single
-POST   /api/teacher-posts        # create   (auth required)
-PUT    /api/teacher-posts/:id    # update   (auth + ownership)
-DELETE /api/teacher-posts/:id    # delete   (auth + ownership)
-```
-
-| Base path | Purpose | Auth |
-|---|---|---|
-| `/api/auth` | Register, login, current user | Public / token |
-| `/api/users` | Account data, profile picture | Token |
-| `/api/students` | Student profiles | Token |
-| `/api/teachers` | Teacher profiles, search & filter | Public read |
-| `/api/subjects` | Subject catalogue | Public read |
-| `/api/teacher-subjects` | Link teachers to subjects | Teacher |
-| `/api/teacher-posts` | Tuition offers from teachers | Teacher writes |
-| `/api/student-requests` | Tuition requests from students | Student writes |
-| `/api/applications` | Apply, accept, reject | Token |
-| `/api/reviews` | Ratings and written reviews | Student writes |
-| `/api/questions` | Q&A board questions | Token |
-| `/api/answers` | Answers to questions | Token |
-| `/api/resources` | Upload/download study materials | Token |
-| `/api/bookmarks` | Personal saved items | Token |
-| `/api/messages` | One-to-one conversations | Token |
-| `/api/notifications` | Read/unread alerts | Token |
-
-Protected routes expect the token in the header:
+All endpoints live under `/api`. Protected routes expect the token in the header:
 
 ```
 Authorization: Bearer <your_jwt_token>
 ```
 
-Every response uses one consistent shape (built by `utils/apiResponse.js` and `utils/apiError.js`):
+### Response conventions
+
+Responses are always wrapped in a **keyed object**, never a bare array:
 
 ```json
-{
-  "success": true,
-  "message": "Teacher post created successfully",
-  "data": { }
-}
+{ "teachers": [ { "teacher_id": 1, "avg_rating": 4.8 } ] }
 ```
 
-📄 Full request/response details live in [`docs/API.md`](docs/API.md).
+Errors always look like this:
+
+```json
+{ "error": "Human-readable message" }
+```
+
+### Endpoints
+
+| Base path | Purpose | Access |
+|---|---|---|
+| `/api/auth` | Register and log in | Public |
+| `/api/subjects` | List subjects, add a subject | Public read · login to add |
+| `/api/teachers/search` | Search tutors by subject, district, gender, rate range | Public |
+| `/api/teachers/:id` | Public teacher profile | Public |
+| `/api/teachers/me` | Own teacher profile | Teacher |
+| `/api/students/me` · `/api/students/:id` | Student profiles | Logged in |
+| `/api/teacher-posts` | Tuition openings | Public read · teacher writes |
+| `/api/student-requests` | Tutor requests | Public read · student writes |
+| `/api/applications/posts/*` | Apply to an opening, view, accept | Student / Teacher |
+| `/api/reviews` | Rate a teacher after a match | Public read · student writes |
+| `/api/questions` · `/api/answers` | Q&A board (image upload) | Logged in |
+| `/api/resources` | Upload, list, download study material | Logged in |
+| `/api/bookmarks` | Toggle a bookmark on a resource | Logged in |
+| `/api/notifications` | List, unread count, mark as read | Logged in |
 
 ---
 
-## Database Schema
+## 🗄️ Database Design
 
-15 tables, one model file each:
+The schema is normalized and enforces its own rules, so bad data is rejected **even if the application code has a bug**.
 
-| # | Table | Holds |
-|---|---|---|
-| 1 | `users` | Shared account data: email, password hash, role |
-| 2 | `students` | Student-specific profile fields |
-| 3 | `teachers` | Teacher-specific profile fields, qualifications |
-| 4 | `subjects` | Master list of subjects |
-| 5 | `teacher_subjects` | Join table: which teacher teaches which subject |
-| 6 | `teacher_posts` | Tuition offers published by teachers |
-| 7 | `student_requests` | Tuition requests published by students |
-| 8 | `applications` | Applications made to posts/requests |
-| 9 | `reviews` | Ratings and comments on teachers |
-| 10 | `questions` | Q&A board questions |
-| 11 | `answers` | Replies to questions |
-| 12 | `resources` | Uploaded study material metadata |
-| 13 | `bookmarks` | Saved items per user |
-| 14 | `messages` | Direct messages between users |
-| 15 | `notifications` | Per-user alerts |
-
-Simplified relationship map:
+### Entity relationship overview
 
 ```mermaid
 erDiagram
@@ -407,77 +309,98 @@ erDiagram
     users ||--o| teachers : "is a"
     teachers ||--o{ teacher_subjects : teaches
     subjects ||--o{ teacher_subjects : "taught by"
-    teachers ||--o{ teacher_posts : publishes
-    students ||--o{ student_requests : publishes
-    teacher_posts ||--o{ applications : receives
-    student_requests ||--o{ applications : receives
+    teachers ||--o{ teacher_tuition_posts : publishes
+    students ||--o{ student_tuition_requests : publishes
+    teacher_tuition_posts ||--o{ teacher_post_applications : receives
+    student_tuition_requests ||--o{ student_request_applications : receives
+    teacher_post_applications ||--o| matches : "becomes"
+    matches ||--o| reviews : "earns"
     teachers ||--o{ reviews : "is reviewed"
-    students ||--o{ reviews : writes
     users ||--o{ questions : asks
     questions ||--o{ answers : has
-    users ||--o{ answers : writes
     users ||--o{ resources : uploads
-    users ||--o{ bookmarks : saves
-    users ||--o{ messages : sends
+    resources ||--o{ resource_bookmarks : "saved as"
     users ||--o{ notifications : receives
 ```
 
-The authoritative diagram is [`database/ER-diagram.png`](database/ER-diagram.png); column-level details are in [`docs/DATABASE.md`](docs/DATABASE.md).
+### Tables
+
+| Group | Tables |
+|---|---|
+| **Accounts** | `users`, `students`, `teachers` |
+| **Catalogue** | `subjects`, `teacher_subjects` |
+| **Marketplace** | `teacher_tuition_posts`, `student_tuition_requests`, `teacher_post_applications`, `student_request_applications`, `matches` |
+| **Community** | `reviews`, `questions`, `answers`, `resources`, `resource_bookmarks` |
+| **System** | `notifications` |
+
+### Database-level logic
+
+| Feature | Implementation |
+|---|---|
+| Custom types | ENUMs: `user_role`, `post_status`, `app_status`, `mode_type` |
+| Data integrity | `CHECK` constraints: hourly rate above zero, phone number of exactly 11 digits, expected salary above 1000 |
+| Auto-rating | Trigger `after_review_change` calls `update_teacher_rating()` to keep `avg_rating` and `total_reviews` current |
+| Tutor search | SQL function `search_teachers()` with optional subject, district, gender, and rate filters |
+| Safe match creation | Stored procedure `accept_post_application()` locks the application, accepts it, auto-rejects competing pending applications, and inserts a `matches` row in one transaction |
+| Notifications | Triggers fire on application status changes and on new answers |
 
 ---
 
-## Available Scripts
+## 🧭 Roadmap
 
-**Backend** (`cd backend`)
+**Done**
+- [x] Role-based authentication (JWT + bcrypt)
+- [x] Tutor search with filters
+- [x] Tuition openings, tutor requests, and application workflow
+- [x] Transactional match creation
+- [x] Reviews with auto-updated ratings
+- [x] Q&A board with image uploads
+- [x] Resource sharing with bookmarks
+- [x] Notifications
+- [x] Admin dashboard with match-based reports and moderation
 
-| Command | Does |
-|---|---|
-| `npm run dev` | Start with nodemon (auto-restart on save) |
-| `npm start` | Start normally (production) |
-| `npm test` | Run tests, once `backend/tests/` exists |
-
-**Frontend** (`cd frontend`)
-
-| Command | Does |
-|---|---|
-| `npm start` | Start the dev server on port 3000 |
-| `npm run build` | Production build into `build/` |
-| `npm test` | Run React tests |
-
----
-
-## Roadmap
-
-- [ ] `backend/tests/` — Jest + Supertest coverage for controllers and models
-- [ ] Real-time messaging and notifications with Socket.IO (`backend/src/sockets/`)
-- [ ] Cloud file storage (S3 or Cloudinary) replacing local `uploads/`
-- [ ] Search and filtering: by subject, location, salary range, rating
-- [ ] Pagination on all list endpoints
+**Planned**
+- [ ] Let users create new subjects while picking one, and attach multiple subjects to a post or request
+- [ ] Pagination on list endpoints
+- [ ] Reject endpoint for applications
+- [ ] Bookmarks for posts, requests, and teachers
+- [ ] Direct messaging between matched students and teachers
+- [ ] Single dashboard summary endpoint
+- [ ] Login check for suspended accounts
+- [ ] Tests (Jest + Supertest)
+- [ ] Cloud file storage (S3 or Cloudinary)
 - [ ] Email verification and password reset
-- [ ] Admin panel for moderating posts, reviews, and users
-- [ ] `.github/workflows/` — CI to lint and test on every push
-- [ ] `docker-compose.yml` — PostgreSQL + backend + frontend in one command
-- [ ] Deployment: backend on Render/Railway, frontend on Vercel/Netlify
+- [ ] Docker Compose setup
+- [ ] Deployment (Render / Railway + Vercel)
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-1. Fork the repository and create a branch: `git checkout -b feature/your-feature`
-2. Follow the existing pattern — a new resource means **one** route file, **one** controller, **one** model, **one** migration, and (if the UI needs it) **one** service file.
-3. Commit with a clear message: `git commit -m "Add bookmark filtering by type"`
-4. Push and open a pull request describing what changed and why.
+Contributions, issues, and feature requests are welcome.
 
----
-
-## License
-
-Released under the MIT License. See [`LICENSE`](LICENSE) for details.
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Follow the existing pattern: one route, one controller, one model per resource
+4. Commit with a clear message: `git commit -m "Add pagination to teacher search"`
+5. Push and open a pull request describing what changed and why
 
 ---
 
-## Author
+## 📄 License
 
-**\<Your Name\>** — [GitHub](https://github.com/<your-username>) · [Email](mailto:you@example.com)
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
 
-If this project helped you, a ⭐ on the repository is always appreciated.
+---
+
+<div align="center">
+
+### 👨‍💻 Author
+
+**WRIDDHO**
+
+[![GitHub](https://img.shields.io/badge/GitHub-WRIDDHO-181717?style=for-the-badge&logo=github)](https://github.com/WRIDDHO)
+
+If you found this project useful, please consider giving it a ⭐
+
+</div>
